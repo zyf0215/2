@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>要不要玩玩看，点击是的或者不呢？</title>
+    <style>
+        /* 全局样式：深邃星空渐变 */
+        body {
+            text-align: center;
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            color: white;
+            padding-top: 12vh;
+            font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* 严格防止手机端出现滚动条 */
+            position: relative;
+            /* 禁用手机浏览器自带的上下滑动刷新和双击缩放 */
+            touch-action: none; 
+        }
+
+        /* 霓虹发光标题 */
+        h1 {
+            font-size: 2.2em; /* 稍微缩小以适配手机屏幕 */
+            text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px rgba(255,255,255,0.5);
+            margin: 0 15px 20px 15px;
+        }
+
+        /* 温柔的副标题 */
+        p {
+            font-size: 1.2em;
+            color: #e0e0e0;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px rgba(255,255,255,0.4);
+            padding: 0 20px;
+        }
+
+        /* 按钮区域 */
+        .btn-group {
+            margin-top: 50px;
+            position: relative;
+            height: 100px;
+        }
+
+        /* 通用按钮样式 */
+        button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border-radius: 50px;
+            border: none;
+            /* 手机端追求瞬间闪现，所以将 transition 动画时间从 0.3s 缩短到 0.05s 或者直接去掉 */
+            transition: transform 0.1s ease, box-shadow 0.1s ease; 
+            outline: none;
+            -webkit-tap-highlight-color: transparent; /* 消除手机点击时的蓝色高亮阴影 */
+        }
+
+        /* “是的”按钮：粉红渐变 */
+        #yes-btn {
+            background: linear-gradient(45deg, #ff4d6d, #ff758c);
+            color: white;
+            margin-right: 20px;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        #yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 77, 109, 0.7);
+        }
+
+        /* “不”按钮：冷静灰（通过 fixed 定位确保满屏乱飞时不会撑开网页） */
+        #no-btn {
+            background-color: #808080;
+            color: white;
+            position: fixed; 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 999; /* 确保不按钮始终在最上层 */
+        }
+
+        /* ==================== 流星特效 CSS ==================== */
+        .night {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            transform: rotateZ(45deg);
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .shooting_star {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            height: 2px;
+            background: linear-gradient(-45deg, #5f91ff, rgba(0, 0, 255, 0));
+            border-radius: 999px;
+            filter: drop-shadow(0 0 6px #699bff);
+            animation: tail 3s ease-in-out infinite, shooting 3s ease-in-out infinite;
+        }
+
+        .shooting_star:nth-child(1) { top: 10%; left: 30%; animation-delay: 0s; }
+        .shooting_star:nth-child(2) { top: 30%; left: 50%; animation-delay: 1s; }
+        .shooting_star:nth-child(3) { top: 50%; left: 10%; animation-delay: 2s; }
+        .shooting_star:nth-child(4) { top: 70%; left: 70%; animation-delay: 1.5s; }
+        .shooting_star:nth-child(5) { top: 20%; left: 80%; animation-delay: 2.5s; }
+
+        @keyframes tail {
+            0% { width: 0; }
+            30% { width: 100px; }
+            100% { width: 0; }
+        }
+
+        @keyframes shooting {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(300px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="night">
+        <div class="shooting_star"></div>
+        <div class="shooting_star"></div>
+        <div class="shooting_star"></div>
+        <div class="shooting_star"></div>
+        <div class="shooting_star"></div>
+    </div>
+
+    <h1>我可以问你一个问题吗？</h1>
+    <p>你晚上准备吃一顿好的吗？</p>
+
+    <div class="btn-group">
+        <button id="yes-btn" onclick="nextStep()">是的</button>
+        <button id="no-btn" style="left: 55vw; top: 32vh;" onmouseover="moveButton()" ontouchstart="moveButton()" onclick="stayHere()">不</button>
+    </div>
+
+    <script>
+        // 核心改动：极致速度，手指刚碰到就瞬间闪现
+        function moveButton() {
+            const btn = document.getElementById('no-btn');
+            
+            const btnWidth = btn.clientWidth;
+            const btnHeight = btn.clientHeight;
+
+            // 手机端留白加大，防止闪现到手机通知栏或虚拟按键区点不到
+            const paddingX = 40; 
+            const paddingY = 80; 
+
+            // 计算手机屏幕的真实边界
+            const maxWidth = window.innerWidth - btnWidth - paddingX;
+            const maxHeight = window.innerHeight - btnHeight - paddingY;
+
+            // 生成安全的随机坐标
+            let x = Math.random() * maxWidth + paddingX / 2;
+            let y = Math.random() * maxHeight + paddingY / 2;
+
+            // 瞬间应用新坐标
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        // 防御机制：万一手速过快点到了“不”
+        function stayHere() {
+            let res = confirm("真的不吗？再考虑一下？😢");
+            if (!res) {
+                stayHere(); 
+            } else {
+                alert("我就知道你会选是的！🥰");
+                nextStep();
+            }
+        }
+
+        // 点击“是的”进入下一步
+        function nextStep() {
+            alert("✨ 太好了，就应该这样！");
+            alert("我想对告诉你：\n\n搬家辛苦了！好好犒劳自己吧 🥂");
+        }
+    </script>
+</body>
+</html>
